@@ -1,6 +1,7 @@
 <p align="center"><img src="assets/icon.png" width="96" alt="Whiteout"></p>
 
-<h1 align="center">Whiteout</h1>
+![whiteout text](images/whiteout-text.png)
+---
 
 <p align="center">An open source save editor for <b>The Long Dark</b>.<br>Windows, macOS and Linux. No account, no cloud.</p>
 
