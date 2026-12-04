@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.3.0 (2026-12-04)
+## v0.3.1 (2026-12-04)
 
 ### Live support on Windows (experimental)
 
@@ -20,40 +20,6 @@ The bridge comes inside the Windows installer, so there is nothing to download s
 ### Also
 
 - The README has a new Live support section and the Whiteout wordmark
-
-## v0.3.0 (2026-12-04)
-
-### Live support on Windows (experimental)
-
-Whiteout can now talk to the running game, not only the save file. A small bridge (`winhttp.dll` in the game folder) loads into The Long Dark and talks to Whiteout over a local pipe on your computer. It never goes online and stays out of every other program.
-
-- **Live panel.** The Live chip in the top bar opens your health, calories, thirst, fatigue, cold, position, weather, temperature, wind and wind chill, updated twice a second. Thirst, fatigue and cold read like the game's own bars
-- **The map follows you.** Your live position shows on the map, and Follow player switches region as soon as you change it in the game. Indoors the marker stays on your last outdoor spot
-- **Save from outside the game.** Save game now, a save shortcut (Ctrl+Alt+S by default) and Ctrl+S in the game. Whiteout only says Game saved once the save file has actually changed
-- **Add item.** Puts items straight into your backpack with the count and condition you choose
-- **Automatic install.** Whiteout finds the game through Steam, asks once and installs the bridge for you. With automatic install on, it puts a missing bridge back and updates an old one, always while the game is closed. It never touches a `winhttp.dll` that belongs to another mod
-- **Settings, Live.** Install, Remove, choosing the game folder, the save shortcut, Ctrl+S in the game, and letting the game answer while it is in the background
-
-The bridge comes inside the Windows installer, so there is nothing to download separately.
-
-> Live support is experimental. Back up your saves before you try it. If anything feels off, press Remove in Settings, Live, or delete `winhttp.dll` from the game folder, and the game is exactly as before.
-
-### Also
-
-- The README has a new Live support section and the Whiteout wordmark
-
-## Unreleased
-
-### Added
-
-- Live support on Windows, experimental. An optional bridge (`winhttp.dll` in the game folder) lets Whiteout talk to the running game. See [bridge/README.md](bridge/README.md)
-- A Live chip in the top bar and a panel with health, calories, thirst, fatigue, cold, position, weather, temperature, wind and wind chill, updated twice a second. Thirst, fatigue and cold read like the game's own bars
-- The map follows your live position and Follow player switches region as soon as you change it in the game. Indoors the marker stays on your last outdoor spot
-- Save game now, a save shortcut (Ctrl+Alt+S by default) and Ctrl+S in the game. The game saves itself, and Whiteout only says Game saved once the save file has changed
-- Add item puts items straight into your backpack with the count and condition you choose
-- Settings, Live: the save shortcut, Ctrl+S in the game, and letting the game answer while it is in the background
-- Whiteout installs the bridge by itself. It finds the game through Steam, asks once, and with automatic install on puts a missing bridge back and updates an old one while the game is closed. Settings, Live has Install, Remove and Choose game folder, and Whiteout never touches another mod's `winhttp.dll`
-- The Windows installer carries the bridge, so there is nothing to download separately
 
 ## 0.2.2
 
