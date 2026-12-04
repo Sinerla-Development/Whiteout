@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/macOS-C7294F?style=for-the-badge" alt="macOS">
   <img src="https://img.shields.io/badge/Linux-E6456C?style=for-the-badge" alt="Linux">
   <img src="https://img.shields.io/badge/License-MIT-2b2b2b?style=for-the-badge" alt="MIT license">
-  <img src="https://img.shields.io/badge/Version-0.2.0-E6A23C?style=for-the-badge" alt="Version 0.2.0">
+  <img src="https://img.shields.io/badge/Version-0.2.2-E6A23C?style=for-the-badge" alt="Version 0.2.2">
 </p>
 
 <p align="center"><a href="https://whiteout.sinerla.fi/">whiteout.sinerla.fi</a></p>
@@ -35,8 +35,22 @@ You open a slot, change what you want and save. Whiteout backs up the old file f
 10. One search box for every tab, press / to jump to it
 11. Loadouts you build yourself, and you can copy items from another slot
 12. Your pins and loadouts can live in iCloud, Google Drive, OneDrive or Dropbox, so they follow you to other computers
+13. Live support on Windows, experimental: while you play, see your health, needs, weather and position, let the map follow you, save the game with a shortcut and add items straight into your backpack
 
 Everything on the More tab has been tried in the game. [docs/MORE-FEATURES.md](docs/MORE-FEATURES.md) lists what each feature writes to the save and what was left out until it has been tested.
+
+## Live support (Windows, experimental)
+
+With the small Whiteout bridge in the game folder, Whiteout talks to the running game instead of only the save file.
+
+- The **Live** chip in the top bar opens a panel with your health, calories, thirst, fatigue, cold, position, weather, temperature and wind, updated twice a second
+- The map follows you as you walk and switches region when you do
+- **Save game now**, a shortcut (Ctrl+Alt+S by default) or Ctrl+S in the game makes the game save itself
+- **Add item** puts items straight into your backpack, with the count and condition you choose
+
+Whiteout sets it up for you. It finds the game through Steam and asks once whether to install the bridge. Settings, Live shows whether it is installed and has Install, Remove and a button for choosing the game folder if Steam does not know it. With automatic install on, Whiteout puts a missing bridge back and updates an old one, always while the game is closed. It never touches a `winhttp.dll` that belongs to another mod. To set it up by hand instead, close the game and copy `winhttp.dll` from the [Releases](https://github.com/Sinerla-Development/Whiteout/releases) page into the game folder, next to `tld.exe`. To remove it, press Remove or delete that file. The bridge only loads into The Long Dark, never goes online, and finds what it needs by name, so a game update turns a feature off instead of breaking things. You can also build it yourself. How it works, what it reads and changes, and how to build it are in [bridge/README.md](bridge/README.md).
+
+Back up your saves before you try it. The bridge runs inside the game, and if anything feels off, deleting `winhttp.dll` puts everything back.
 
 ## Make loadouts with an AI assistant
 
@@ -53,7 +67,7 @@ Don't feel like adding every item by hand? Give an AI assistant like ChatGPT or 
 
 ## Privacy
 
-Whiteout works offline and your saves stay on your computer. Only two things ever go online, and both ask you first. The map images come from Steam, so Steam sees your IP address when they load. The update check talks to GitHub once a day at most, and nothing gets installed until you press Install. On Windows the window runs on Microsoft's WebView2, which can talk to Microsoft on its own. No analytics, no telemetry, no account.
+Whiteout works offline and your saves stay on your computer. Only two things ever go online, and both ask you first. The map images come from Steam, so Steam sees your IP address when they load. The update check talks to GitHub once a day at most, and nothing gets installed until you press Install. On Windows the window runs on Microsoft's WebView2, which can talk to Microsoft on its own. The optional live bridge never goes online either: it talks to Whiteout over a local pipe on your computer and writes a short log file in the game folder. To find the game, Whiteout reads Steam's own settings and library files on your computer, and installing the bridge copies one file into the game folder. No analytics, no telemetry, no account.
 
 ## Install
 
@@ -77,4 +91,4 @@ Whiteout is an independent fan project and has not been authorized, sponsored, o
 
 ## License
 
-[MIT](LICENSE). The licenses of the bundled components and the [Archivo](https://github.com/Omnibus-Type/Archivo) font are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). Found a security problem? See [SECURITY.md](SECURITY.md).
+[MIT](LICENSE). The licenses of the bundled components and the [Archivo](https://github.com/Omnibus-Type/Archivo) font are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), and the ones compiled into the live bridge are in [bridge/THIRD-PARTY-NOTICES.txt](bridge/THIRD-PARTY-NOTICES.txt). Found a security problem? See [SECURITY.md](SECURITY.md).

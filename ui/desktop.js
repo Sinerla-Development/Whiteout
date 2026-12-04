@@ -795,6 +795,7 @@
 
   function fillSettings() {
     const s = tld.settings();
+    if (window.tldLive && tldLive.fill) tldLive.fill();
     $('#setDirPath').textContent = D.dir || 'Not found';
     $('#setDirNote').textContent = D.dir
       ? (s.saveDir ? 'Chosen manually.' : 'Detected automatically.')
@@ -917,6 +918,7 @@
     if (!e.ctrlKey && !e.altKey && !/^F/.test(k)) return null;
     return m.concat(k).join('+');
   }
+  window.tldAccelOf = accelOf;
   async function chooseRemoteKey(key) {
     const before = tld.settings().mapRemoteKey || RK_DEFAULT;
     await setting({ mapRemoteKey: key });

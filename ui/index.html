@@ -32,10 +32,12 @@
       <button id="redoBtn" type="button" class="ico iconbtn" title="Redo" aria-label="Redo" disabled></button>
     </div>
     <span id="gameChip" class="gamechip" data-state="unknown" role="status" title="Checking whether the game is running"><span class="dot" aria-hidden="true"></span><span id="gameChipText">Game ?</span></span>
+    <button id="liveChip" type="button" class="gamechip livechip" data-state="off" aria-haspopup="dialog" aria-expanded="false" aria-controls="livePanel" title="No connection to the game"><span class="dot" aria-hidden="true"></span><span id="liveChipText">Live off</span></button>
     <button id="slotsBtn" type="button" class="ico" title="Game saves" aria-label="Game saves"><span class="btn-label">Saves</span></button>
     <button id="settingsBtn" type="button" class="ico iconbtn" title="Settings" aria-label="Settings"></button>
   </div>
 </header>
+<div id="livePanel" class="livepanel" role="dialog" aria-label="Live values from the game" hidden></div>
 <div id="liveBar" class="livebar" role="status" hidden>
   <span id="liveText"></span>
   <span class="live-actions">
@@ -50,6 +52,13 @@
   <span class="live-actions">
     <button id="dataRetryBtn" type="button">Try again</button>
     <button id="dataSetBtn" type="button" class="ghost">Settings</button>
+  </span>
+</div>
+<div id="liveAskBar" class="livebar" role="status" hidden>
+  <span>Install live support? Whiteout puts a small file, winhttp.dll, next to The Long Dark so it can show the game live, save and add items. You can remove it in Settings.</span>
+  <span class="live-actions">
+    <button id="liveAskYes" type="button" class="primary">Install</button>
+    <button id="liveAskNo" type="button" class="ghost">Not now</button>
   </span>
 </div>
 <div id="updateAskBar" class="livebar" role="status" hidden>
@@ -240,6 +249,30 @@
       <p id="remoteNote" class="muted small" role="status">Click the box and press the keys you want. Use Ctrl or Alt with a letter or a function key.</p>
     </section>
     <section class="setgroup">
+      <h3>Live</h3>
+      <div class="liveinstall">
+        <p class="liveinstall-state"><strong id="liveInstallState">Checking…</strong> <span id="liveInstallText" class="muted"></span></p>
+        <p id="liveInstallPath" class="path muted small"></p>
+        <div class="live-actions">
+          <button id="liveInstallBtn" type="button" class="primary">Install</button>
+          <button id="liveRemoveBtn" type="button">Remove</button>
+          <button id="liveFolderBtn" type="button" class="ghost">Choose game folder…</button>
+          <button id="liveAutoFindBtn" type="button" class="ghost">Find automatically</button>
+        </div>
+        <p id="liveInstallNote" class="muted small" role="status"></p>
+      </div>
+      <label class="chk"><input type="checkbox" id="liveAutoChk"><span>Keep live support installed and up to date<small class="muted">Whiteout copies winhttp.dll next to tld.exe and replaces it when Whiteout updates. It waits until the game is closed.</small></span></label>
+      <label class="chk"><input type="checkbox" id="liveSaveChk"><span>Save the game with a shortcut<small class="muted">Needs the Whiteout bridge in the game folder. Works while the game has focus. The game saves itself, the same way as when you sleep or go through a door.</small></span></label>
+      <div class="remoterow">
+        <label for="liveSaveKey">Shortcut</label>
+        <input id="liveSaveKey" type="text" readonly spellcheck="false" autocomplete="off" aria-describedby="liveSaveNote">
+        <button id="liveSaveReset" type="button">Reset</button>
+      </div>
+      <p id="liveSaveNote" class="muted small" role="status">Click the box and press the keys you want. Use Ctrl or Alt with a letter or a function key.</p>
+      <label class="chk"><input type="checkbox" id="liveIngameChk"><span>Ctrl+S in the game saves too<small class="muted">Only while the game window has focus, at most once every 15 seconds. If crouch is Ctrl in your game controls, crouching while walking back also saves.</small></span></label>
+      <label class="chk"><input type="checkbox" id="liveBgChk"><span>Let the game answer while it is in the background<small class="muted">Saving and adding items then work while you are in Whiteout. The game still pauses itself when it loses focus. When this is off, requests wait until you switch back to the game.</small></span></label>
+    </section>
+    <section class="setgroup">
       <h3>Backups</h3>
       <label class="setrow" for="keepBackups"><span>Keep last<small class="muted">Per slot. Named and locked backups are always kept.</small></span>
         <select id="keepBackups"><option value="5">5 backups</option><option value="10">10 backups</option><option value="20">20 backups</option><option value="30">30 backups</option><option value="50">50 backups</option><option value="100">100 backups</option><option value="200">200 backups</option><option value="0">Keep all</option></select>
@@ -343,6 +376,25 @@
   </form>
 </dialog>
 
+<dialog id="itemDlg" aria-labelledby="itemTitle">
+  <form id="itemForm" class="dlg" novalidate>
+    <div class="dlg-head">
+      <h2 id="itemTitle">Add to backpack</h2>
+      <button type="button" class="ghost" data-close>Close</button>
+    </div>
+    <p class="muted small">The item appears in your backpack right away, while you play. You can add more without closing this.</p>
+    <div class="pwgrid">
+      <label>Item<input id="itemName" type="text" list="itemList" autocomplete="off" spellcheck="false" placeholder="e.g. Hatchet"></label>
+      <datalist id="itemList"></datalist>
+      <label>Count<input id="itemCount" type="number" min="1" max="999" step="1" value="1"></label>
+      <label>Condition %<input id="itemCond" type="number" min="1" max="100" step="1" value="100"></label>
+    </div>
+    <p id="itemStatus" class="dlg-status" role="status"></p>
+    <div class="dlg-foot">
+      <button id="itemAdd" type="submit" class="primary">Add to backpack</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="mapInfoDlg" aria-labelledby="mapInfoTitle">
   <div class="dlg">
     <div class="dlg-head">
@@ -386,6 +438,7 @@
 <script src="search.js"></script>
 <script src="toasts.js"></script>
 <script src="desktop.js"></script>
+<script src="live.js"></script>
 <script src="commands.js"></script>
 <script src="tools.js"></script>
 <script src="loadouts.js"></script>

@@ -1,0 +1,13 @@
+{
+  "build": {
+    "beforeDevCommand": { "script": "npm run bridge", "wait": true },
+    "beforeBuildCommand": "npm run bridge"
+  },
+  "bundle": {
+    "resources": {
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+      "../bridge/target/release/winhttp.dll": "bridge/winhttp.dll",
+      "../bridge/THIRD-PARTY-NOTICES.txt": "bridge/THIRD-PARTY-NOTICES.txt"
+    }
+  }
+}

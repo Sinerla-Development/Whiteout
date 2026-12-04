@@ -159,10 +159,25 @@
   const slotOpen = () => typeof state !== 'undefined' && !!state.outer;
   const SCENES = { AirfieldRegion: 'forsaken-airfield', BlackrockRegion: 'blackrock', BlackrockTransitionZone: 'keepers-pass', LongRailTransitionZone: 'far-range-branch-line', DamRiverTransitionZone: 'winding-river-&-carter-hydro-dam', DamRiverTransitionZoneB: 'winding-river-&-carter-hydro-dam', DamTransitionZone: 'winding-river-&-carter-hydro-dam', HubRegion: 'transfer-pass', MountainPassRegion: 'sundered-pass', MiningRegion: 'zone-of-contamination' };
   const regionIdOf = (key) => Object.keys(CAL).find((k) => CAL[k][0] === key) || SCENES[key] || null;
-  function playerMap() {
+  let liveOutdoor = null;
+  function liveHere() {
+    const L = window.tldLive && typeof tldLive.here === 'function' ? tldLive.here() : null;
+    if (!L || !L.scene || !Array.isArray(L.pos)) return null;
+    if (regionIdOf(L.scene)) {
+      liveOutdoor = { region: L.scene, pos: L.pos.slice() };
+      return { region: L.scene, pos: L.pos.slice(), scene: L.scene, interior: false, live: true };
+    }
+    if (liveOutdoor) return { region: liveOutdoor.region, pos: liveOutdoor.pos.slice(), scene: L.scene, interior: true, live: true };
+    return null;
+  }
+  function hereNow() {
+    const L = liveHere();
+    if (L) return L;
     if (!slotOpen()) return null;
-    let here = null;
-    try { here = hereInfo(); } catch (e) { return null; }
+    try { return hereInfo(); } catch (e) { return null; }
+  }
+  function playerMap() {
+    const here = hereNow();
     return here && here.region ? regionIdOf(here.region) : null;
   }
   function lastViewed() {
@@ -304,14 +319,13 @@
     if (m < 1440) return 'You were here ' + Math.round(m / 60) + ' h ago';
     return 'You were here ' + Math.round(m / 1440) + ' d ago';
   };
-  const youText = (here) => here.interior ? 'Last outdoor position' : youAgo();
+  const youText = (here) => here.live ? (here.interior ? 'Last outdoor position · live' : 'You are here · live') : here.interior ? 'Last outdoor position' : youAgo();
   setInterval(() => { layer.querySelectorAll('.spot-you strong').forEach((e) => { if (e.dataset.live) e.textContent = youAgo(); }); }, 20000);
   function renderYou() {
     layer.querySelectorAll('.spot-you').forEach((e) => e.remove());
     const c = calOf(S.id);
-    if (!slotOpen() || !c) return;
-    let here = null;
-    try { here = hereInfo(); } catch (e) { return; }
+    if (!c) return;
+    const here = hereNow();
     if (!here || here.region !== c.key) return;
     const [sx, sy] = toMap(c, here.pos[0], here.pos[2]);
     layer.append(h('div', { class: 'spot-you', style: 'left:' + sx + 'px;top:' + sy + 'px' }, h('span', { class: 'spot-dot' }), h('span', { class: 'spot-label' }, youText(here))));
@@ -519,7 +533,7 @@
     const NS = 'http://www.w3.org/2000/svg';
     const far = new Set((GROUPS.find((g) => g.title.startsWith('Tales')) || { items: [] }).items);
     let key = null;
-    if (slotOpen()) { try { const here = hereInfo(); key = here && here.region; } catch (e) { key = null; } }
+    { const here = hereNow(); key = here && here.region; }
     const here = key ? regionIdOf(key) : null;
     const draw = (img) => {
       if (my !== token) return;
@@ -716,9 +730,8 @@
   $('#mapInfoBtn').addEventListener('click', () => $('#mapInfoDlg').showModal());
   let follow = false, lastRegion = null, noteTimer = 0;
   function followHere() {
-    if (!follow || !slotOpen()) { noteBox.hidden = true; return; }
-    let here = null;
-    try { here = hereInfo(); } catch (e) { return; }
+    if (!follow) { noteBox.hidden = true; return; }
+    const here = hereNow();
     if (!here || !here.region) return;
     const changed = here.region !== lastRegion;
     lastRegion = here.region;
@@ -738,9 +751,7 @@
   const saveTrail = (list) => { if (slotKey()) tldStore.setTrail(slotKey(), list); };
 
   function youNow() {
-    if (!slotOpen()) return null;
-    let here = null;
-    try { here = hereInfo(); } catch (e) { return null; }
+    const here = hereNow();
     if (!here || !here.region || !Array.isArray(here.pos)) return null;
     return here;
   }
@@ -760,16 +771,16 @@
   renderYou = function () {
     layer.querySelectorAll('.spot-you').forEach((e) => e.remove());
     const c = calOf(S.id);
-    if (!slotOpen() || !c) return;
+    if (!c) return;
     const here = youNow();
     if (!here || here.region !== c.key) return;
     const [sx, sy] = toMap(c, here.pos[0], here.pos[2]);
-    const dir = here.interior ? null : headingOf(c);
+    const dir = here.interior || here.live ? null : headingOf(c);
     const coords = 'x ' + Math.round(here.pos[0]) + ' · z ' + Math.round(here.pos[2]) + ' · height ' + Math.round(here.pos[1]) + ' m';
     layer.append(h('div', { class: 'spot-you', style: 'left:' + sx + 'px;top:' + sy + 'px' },
       h('span', { class: 'spot-dot' }),
       dir === null ? null : h('span', { class: 'spot-dir', style: '--a:' + dir + 'deg', title: 'Facing direction' }),
-      h('span', { class: 'spot-label' }, h('strong', here.interior ? {} : { 'data-live': '1' }, youText(here)), h('small', {}, coords))));
+      h('span', { class: 'spot-label' }, h('strong', here.interior || here.live ? {} : { 'data-live': '1' }, youText(here)), h('small', {}, coords))));
   };
 
   function recordTrail() {
@@ -870,7 +881,15 @@
       const here = youNow();
       if (!here) return null;
       const c = calOf(regionIdOf(here.region));
-      return { region: here.region, pos: here.pos, dir: c && !here.interior ? headingOf(c) : null, trail: trailOf().length };
+      return { region: here.region, pos: here.pos, dir: c && !here.interior && !here.live ? headingOf(c) : null, trail: trailOf().length, live: !!here.live };
+    },
+    live() {
+      if (mode !== 'map' || !built) return;
+      followHere();
+      renderYou();
+      recordTrail();
+      renderTrail();
+      if (follow) glide();
     },
   });
 
@@ -880,7 +899,8 @@
   const remoteConns = () => (EXITS[S.id] || []).slice(0, 9);
   const remoteInvoke = (name, args) => { try { return window.tld.invoke(name, args).catch(() => { }); } catch (e) { return null; } };
   function remoteHere() {
-    try { const here = hereInfo(); return here && here.region ? regionIdOf(here.region) : null; } catch (e) { return null; }
+    const here = hereNow();
+    return here && here.region ? regionIdOf(here.region) : null;
   }
   function remoteNumber() {
     layer.querySelectorAll('.spot-num').forEach((n) => n.remove());

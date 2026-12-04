@@ -8,7 +8,7 @@
 
   const MAX_PINS = 300, MAX_LOADOUTS = 100, MAX_BOOKMARKS = 200, MAX_LOADOUT_ITEMS = 80;
   const PIN_COLORS = ['ember', 'frost', 'green', 'rose', 'violet'];
-  const DEFAULT_SETTINGS = { defaultCheat: true, confirmSave: true, liveReload: true, saveDir: null, dataDir: null, processName: '', allowRunningWrite: false, autoBackup: true, tourDone: false, mapSteam: null, mapRemote: true, mapRemoteKey: 'Ctrl+Alt+W', keepBackups: 20, autoUpdate: null, lastUpdateCheck: 0 };
+  const DEFAULT_SETTINGS = { defaultCheat: true, confirmSave: true, liveReload: true, saveDir: null, dataDir: null, processName: '', allowRunningWrite: false, autoBackup: true, tourDone: false, mapSteam: null, mapRemote: true, mapRemoteKey: 'Ctrl+Alt+W', liveSave: true, liveSaveKey: 'Ctrl+Alt+S', liveIngameSave: true, liveBackground: true, liveAutoInstall: null, liveGameDir: null, keepBackups: 20, autoUpdate: null, lastUpdateCheck: 0 };
   const FILES = {
     pins: { key: 'pins', label: 'name' },
     trail: { key: 'trails', label: 'slot' },
@@ -372,10 +372,12 @@
   function patchSettings(b) {
     const s = settings;
     const flag = (k) => { if (k in b) { if (typeof b[k] !== 'boolean') throw fail('bad_request'); s[k] = b[k]; } };
-    ['defaultCheat', 'confirmSave', 'liveReload', 'allowRunningWrite', 'autoBackup', 'tourDone', 'mapRemote'].forEach(flag);
-    for (const k of ['autoUpdate', 'mapSteam']) if (k in b) { if (b[k] !== null && typeof b[k] !== 'boolean') throw fail('bad_request'); s[k] = b[k]; }
+    ['defaultCheat', 'confirmSave', 'liveReload', 'allowRunningWrite', 'autoBackup', 'tourDone', 'mapRemote', 'liveSave', 'liveIngameSave', 'liveBackground'].forEach(flag);
+    for (const k of ['autoUpdate', 'mapSteam', 'liveAutoInstall']) if (k in b) { if (b[k] !== null && typeof b[k] !== 'boolean') throw fail('bad_request'); s[k] = b[k]; }
     if ('processName' in b) { if (typeof b.processName !== 'string') throw fail('bad_request'); s.processName = clip(b.processName, 60); }
+    if ('liveSaveKey' in b) { if (typeof b.liveSaveKey !== 'string') throw fail('bad_request'); s.liveSaveKey = clip(b.liveSaveKey, 40) || 'Ctrl+Alt+S'; }
     if ('mapRemoteKey' in b) { if (typeof b.mapRemoteKey !== 'string') throw fail('bad_request'); s.mapRemoteKey = clip(b.mapRemoteKey, 40) || 'Ctrl+Alt+W'; }
+    if ('liveGameDir' in b) { if (b.liveGameDir !== null && typeof b.liveGameDir !== 'string') throw fail('bad_request'); s.liveGameDir = b.liveGameDir ? clip(b.liveGameDir, 400) : null; }
     if ('saveDir' in b) { if (b.saveDir !== null && typeof b.saveDir !== 'string') throw fail('bad_request'); s.saveDir = b.saveDir ? b.saveDir : null; }
     if ('keepBackups' in b) { const v = b.keepBackups; if (v !== 0 && !(Number.isInteger(v) && v >= 5 && v <= 200)) throw fail('bad_request'); s.keepBackups = v; }
     if ('lastUpdateCheck' in b) { if (!finite(b.lastUpdateCheck)) throw fail('bad_request'); s.lastUpdateCheck = Number(b.lastUpdateCheck); }

@@ -31,4 +31,6 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+      - if: runner.os == 'Windows'
+        run: cargo build --release --manifest-path bridge/Cargo.toml
       - run: cargo test --manifest-path src-tauri/Cargo.toml

@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod live;
+
 use notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use percent_encoding::percent_decode_str;
 use serde::{Deserialize, Serialize};
@@ -1225,8 +1227,10 @@ fn main() {
         .manage(Backups::default())
         .manage(Guard::default())
         .manage(Remote::default())
+        .manage(live::client::Live::default())
         .setup(|app| {
             let handle = app.handle();
+            live::client::start(handle.clone());
             let (menu, items) = build_menu(handle)?;
             app.set_menu(menu)?;
             #[cfg(windows)]
@@ -1281,6 +1285,14 @@ fn main() {
             set_menu_state,
             remote_set,
             remote_digits,
+            live::client::live_status,
+            live::client::live_save,
+            live::client::live_add_item,
+            live::installer::live_install_status,
+            live::installer::live_install,
+            live::installer::live_uninstall,
+            live::client::live_config,
+            live::client::live_save_key,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Whiteout");
